@@ -1,42 +1,59 @@
-import Image from "next/image";
-import Counter from "./components/Counter";
-import SlowComponent from "./components/SlowComponent";
-import { Suspense } from "react";
+"use client"
 
-export default async function Home() {
+import { useActionState } from "react";
+import { validation } from "./form/action";
 
-  const data = await fetch("https://jsonplaceholder.typicode.com/todos");
-  const todos = await data.json();
+const initialMessage = {
+    emailMessage: "",
+    emailError: "",
+    passwordError: "",
+    fullnameMessage: ""
+}
 
-  const now = new Date().toLocaleTimeString();
+
+
+export default function Home() {
+
+  const [state, formAction] = useActionState(validation, initialMessage)
 
   return (
-    <>
-    {/* Client Component Exercise */}
-    <Counter /> <br />
+    <div className="flex mt-8 justify-center h-screen">
+      <form action={formAction} className="flex flex-col gap-2">
+        <label htmlFor="email">Email:</label>
+        <input type="email" name="email" className="border-2 border-gray-300 p-2 rounded-md" />
+        {
+          state.emailMessage && (
+            <p className="text-blue-600">{state.emailMessage}</p>
+          )
+        }
 
-    {/* Server Component Exercise */}
-    <h1>Todos</h1>
-      <ul>
-          {
-            todos.map((todo: any) => (
-              todo.id <= 5 && (
-               <li key={todo.id}>
-               {todo.title}
-               </li>
-              )
-            ))
-          }
-      </ul> <br />
-      
-      {/* SSR Simulation Exercise */}
-      <p>Time now: {now}</p> <br />
+        {
+          state.emailError && (
+            <p className="text-red-600">{state.emailError}</p>
+          )
+        }
+        <label htmlFor="password">Password:</label>
+        <input type="password" name="password" className="border-2 border-gray-300 p-2 rounded-md" />
 
-      {/* Streaming Exercise */}
-      <Suspense fallback={"Loading..."}>
-        <SlowComponent/>
-      </Suspense>
-      
-    </>
+        {
+          state.passwordError && (
+            <p className="text-red-600">{state.passwordError}</p>
+          )
+        }
+
+        <label htmlFor="firstName">First Name:</label>
+        <input type="text" name="firstName" className="border-2 border-gray-300 p-2 rounded-md" />
+        <label htmlFor="lastName">Last Name:</label>
+        <input type="text" name="lastName" className="border-2 border-gray-300 p-2 rounded-md" />
+        {
+          state.fullnameMessage && (
+            <p className="text-blue-600">{state.fullnameMessage}</p>
+          )
+        }
+
+        <button className="p-2 bg-blue-500 text-white rounded-md">Submit</button>
+        
+      </form>
+    </div>
   );
 }
